@@ -1,0 +1,33 @@
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# Java
+**/target/
+*.class
+*.log
+
+# Angular / Node.js
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Temporary files / operating system
+/tmp/
+/temp/
+.DS_Store
+Thumbs.db
+
+# PDFs locais do enunciado e da apresentação do trabalho
+/docs/Postech - ADJT - Fase 1 - Cap Projeto.pdf
+/docs/Tech-Challenge-Fase-01.pdf
