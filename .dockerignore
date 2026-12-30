@@ -1,0 +1,7 @@
+# Inclui somente os arquivos necessários para compilar
+!pom.xml
+!mvnw
+!.mvn/
+!.mvn/**
+!src/
+!src/**
