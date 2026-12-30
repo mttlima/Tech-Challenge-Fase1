@@ -10,6 +10,10 @@ RUN sed -i 's/\r$//' mvnw \
     && chmod +x mvnw \
     && ./mvnw --batch-mode --no-transfer-progress dependency:go-offline
 
+COPY src/ src/
+
+RUN ./mvnw --batch-mode --no-transfer-progress -DskipTests package
+
 # Etapa 2: executar a aplicação
 FROM eclipse-temurin:25-jre AS runtime
 

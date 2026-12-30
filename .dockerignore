@@ -1,3 +1,6 @@
+# Ignora tudo por padrão
+**
+
 # Inclui somente os arquivos necessários para compilar
 !pom.xml
 !mvnw
