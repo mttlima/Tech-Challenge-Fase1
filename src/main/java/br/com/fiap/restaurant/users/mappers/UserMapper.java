@@ -1,11 +1,9 @@
 package br.com.fiap.restaurant.users.mappers;
 
-
+import org.springframework.data.domain.Page;
 import br.com.fiap.restaurant.users.dtos.response.UserPageResponse;
 import br.com.fiap.restaurant.users.dtos.response.UserResponse;
 import br.com.fiap.restaurant.users.entities.User;
-import org.springframework.data.domain.Page;
-
 
 public final class UserMapper{
 
