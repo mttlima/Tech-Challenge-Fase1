@@ -11,7 +11,8 @@ O backend Spring Boot foi gerado na raiz com Maven Wrapper, classe principal,
 configuração inicial e teste de carregamento de contexto. As dependências incluem
 Spring MVC, Spring Data JPA, PostgreSQL Driver, Validation, Actuator e Spring
 Security. A configuração de segurança inclui autenticação HTTP Basic com
-usuários persistidos, BCrypt e sessões stateless; sua integração ainda será testada.
+usuários persistidos, BCrypt e sessões stateless. O fluxo HTTP foi testado com
+MockMvc e serviços simulados; a integração desta etapa com o banco ainda será validada.
 
 O Dockerfile multi-stage e o Compose com backend e PostgreSQL 17 estão
 configurados. O datasource usa variáveis de ambiente, sem criação automática
@@ -25,8 +26,10 @@ ilustrativos; a configuração local fica no `.env`, ignorado pelo Git.
 
 O modelo de usuários, o repository, os DTOs, o mapper, os serviços de cadastro,
 busca e autenticação e o tratamento HTTP de erros com ProblemDetail estão
-implementados e compilados. Os controllers, os testes específicos, a documentação
-Swagger/OpenAPI, a coleção Postman e os pipelines ainda estão em desenvolvimento. O frontend contém
+implementados e compilados. O controller de cadastro e consultas está implementado,
+com 19 testes aprovados de controller, serviços e autenticação, sem acesso ao banco.
+Atualização, exclusão, troca de senha, endpoint de login, documentação
+Swagger/OpenAPI, coleção Postman e pipelines ainda estão em desenvolvimento. O frontend contém
 apenas a estrutura de pastas. Os arquivos `.gitkeep` permitem versionar os
 diretórios vazios e podem ser removidos quando houver conteúdo. As cópias de
 geração em `tmp/` e `temp/` são ignoradas pelo Git.
@@ -54,6 +57,32 @@ acessa o banco. O teste gerado com `@SpringBootTest` depende da configuração d
 datasource para carregar o contexto. Ele foi executado com Java 25 e PostgreSQL
 local: um teste aprovado, sem falhas ou erros. Para repeti-lo pela IDE ou pelo
 Maven, configure as variáveis `SPRING_DATASOURCE_*` apontando para o banco local.
+
+Para executar somente os testes unitários e HTTP com mocks, sem acessar o banco:
+
+```powershell
+.\mvnw.cmd --batch-mode --no-transfer-progress "-Dtest=UserControllerTest,UserServiceTest,UserAuthenticationServiceTest" clean test
+```
+
+Esses testes validam regras de cadastro, consultas, autenticação HTTP Basic,
+validação de entrada e respostas ProblemDetail. Os repositories e serviços de
+autenticação usados nos testes HTTP são simulados; esses testes não verificam
+a persistência real.
+
+## Endpoints de usuários
+
+| Método | Caminho | Operação | Acesso |
+| --- | --- | --- | --- |
+| POST | `/api/v1/users` | Cadastro de cliente | Público |
+| GET | `/api/v1/users?name=ana&page=0&size=20` | Busca paginada por nome | HTTP Basic |
+| GET | `/api/v1/users/{id}` | Consulta por identificador | HTTP Basic |
+
+O cadastro recebe `name`, `email`, `login`, `senha` e `endereco` e cria sempre
+um usuário `CUSTOMER`. Campos desconhecidos são rejeitados. As respostas não
+incluem senha ou hash. A paginação aceita páginas a partir de zero e tamanho
+entre 1 e 100. O cadastro retorna `201` com o cabeçalho `Location`; dados
+inválidos retornam `400`, consultas sem autenticação ou com senha incorreta
+retornam `401`, usuário inexistente retorna `404` e duplicidades retornam `409`.
 
 ## Execução com Docker Compose
 
@@ -121,8 +150,8 @@ o PostgreSQL; o estado de execução do container do backend, por si só, não
 confirma que a aplicação está pronta. Spring Security permanece habilitado. A
 configuração permite a consulta de saúde sem mostrar detalhes e o cadastro em
 `POST /api/v1/users` sem autenticação. As demais rotas exigem HTTP Basic.
-O controller de usuários ainda será implementado; liberar a rota na segurança
-não cria o endpoint.
+O cadastro público cria apenas clientes; o endpoint dedicado de login ainda
+será implementado.
 
 O backend é publicado em `127.0.0.1:8080` e o PostgreSQL em `127.0.0.1:5432`,
 considerando as portas padrão. Dentro da rede do Compose, o backend conecta-se
