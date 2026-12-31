@@ -10,22 +10,23 @@ adicional solicitada para este projeto.
 O backend Spring Boot foi gerado na raiz com Maven Wrapper, classe principal,
 configuração inicial e teste de carregamento de contexto. As dependências incluem
 Spring MVC, Spring Data JPA, PostgreSQL Driver, Validation, Actuator e Spring
-Security. O Spring Security foi mantido; as regras de acesso serão configuradas
-na implementação.
+Security. A configuração de segurança inclui autenticação HTTP Basic com
+usuários persistidos, BCrypt e sessões stateless; sua integração ainda será testada.
 
 O Dockerfile multi-stage e o Compose com backend e PostgreSQL 17 estão
 configurados. O datasource usa variáveis de ambiente, sem criação automática
-de tabelas ou execução automática de scripts SQL. A inicialização do banco foi
-autorizada e a integração foi validada: PostgreSQL saudável, endpoint de saúde
-com `status: UP` e teste de carregamento do Spring aprovado. Nenhuma tabela de
-negócio foi criada.
+de tabelas pelo Hibernate ou inicialização paralela por scripts SQL. A migration
+V1 foi aplicada pelo Flyway, criando a tabela `users`. A inicialização do ambiente,
+o endpoint de saúde e as constraints da tabela foram verificados.
 
 O arquivo Compose chama-se `docker-compose.yml`, conforme a padronização adotada
 para a entrega. O `.env.example` contém as variáveis necessárias com valores
 ilustrativos; a configuração local fica no `.env`, ignorado pelo Git.
 
-As funcionalidades de negócio, as migrations, a documentação Swagger/OpenAPI,
-a coleção Postman e as pipelines ainda serão implementadas. O frontend contém
+O modelo de usuários, o repository, os DTOs, o mapper, os serviços de cadastro,
+busca e autenticação e o tratamento HTTP de erros com ProblemDetail estão
+implementados e compilados. Os controllers, os testes específicos, a documentação
+Swagger/OpenAPI, a coleção Postman e os pipelines ainda estão em desenvolvimento. O frontend contém
 apenas a estrutura de pastas. Os arquivos `.gitkeep` permitem versionar os
 diretórios vazios e podem ser removidos quando houver conteúdo. As cópias de
 geração em `tmp/` e `temp/` são ignoradas pelo Git.
@@ -94,7 +95,7 @@ docker compose build backend
 Esses comandos não iniciam os serviços. O Compose encontra automaticamente o
 arquivo da raiz, tanto com a extensão `.yaml` quanto `.yml`.
 
-Após autorização para inicializar o banco local, inicie o ambiente:
+Inicie o ambiente:
 
 ```powershell
 docker compose up -d --build
@@ -118,8 +119,10 @@ Invoke-RestMethod -Uri http://localhost:8080/actuator/health
 A resposta esperada é `status: UP`. O healthcheck configurado no Compose verifica
 o PostgreSQL; o estado de execução do container do backend, por si só, não
 confirma que a aplicação está pronta. Spring Security permanece habilitado. A
-autoconfiguração atual permite a consulta de saúde sem mostrar detalhes; as
-demais rotas seguem a configuração padrão até implementarmos as regras de acesso.
+configuração permite a consulta de saúde sem mostrar detalhes e o cadastro em
+`POST /api/v1/users` sem autenticação. As demais rotas exigem HTTP Basic.
+O controller de usuários ainda será implementado; liberar a rota na segurança
+não cria o endpoint.
 
 O backend é publicado em `127.0.0.1:8080` e o PostgreSQL em `127.0.0.1:5432`,
 considerando as portas padrão. Dentro da rede do Compose, o backend conecta-se
@@ -136,8 +139,7 @@ Para parar o ambiente e remover os containers, preservando o volume:
 docker compose down
 ```
 
-A remoção de volumes apaga dados e depende de autorização específica. Operações
-no banco, commits, pushes e merges pelo assistente exigem autorização explícita.
+A remoção de volumes apaga os dados persistidos. O comando acima preserva o volume.
 
 O Dockerfile usa JDK 25 com Maven Wrapper para gerar o JAR e JRE 25 para
 executá-lo como usuário sem privilégios de administrador. O build compila os
@@ -152,8 +154,7 @@ locais. O Spring Boot não carrega automaticamente o `.env` do Compose.
 
 ## Organização do repositório
 
-O enunciado da FIAP tem prioridade sobre as referências externas. Por orientação
-do projeto, adotamos o layout sugerido no PDF: código Java em `src/` na raiz,
+O backend utiliza a estrutura Maven, com código Java em `src/` na raiz,
 com `postman/` e `docs/` ao lado. O `pom.xml`, o Maven Wrapper, o `Dockerfile` e
 o Compose e o `.env.example` estão na raiz. `frontend/`,
 `database/` e `devops/` complementam essa organização.
@@ -258,8 +259,7 @@ o Compose e o `.env.example` estão na raiz. `frontend/`,
 │   ├── api/
 │   ├── database/
 │   ├── evidence/
-│   ├── report/
-│   └── local/                       # referências locais, ignoradas pelo Git
+│   └── report/
 └── postman/
 ```
 
@@ -349,30 +349,14 @@ O frontend ainda não tem imagem ou serviço no Compose.
 
 O banco será PostgreSQL, conforme a escolha do projeto. A nomenclatura
 proposta usa `snake_case` descritivo, como `users`, `password_hash` e `updated_at`,
-com constraints explícitas como `uk_users_email`. O schema será definido depois.
-Não são necessários prefixos institucionais de tabelas ou colunas.
+com constraints explícitas como `uk_users_email`. O schema inicial está definido
+na migration `V1__create_users.sql`.
 
-Para o projeto acadêmico, a proposta de Git é `main` e branches curtas de trabalho,
-com revisão por pull request e mensagens Conventional Commits. A infraestrutura
-de vários ambientes da referência não é necessária para esta organização inicial.
+O fluxo de Git utiliza `desenvolvimento` como branch de integração e branches
+`feature/*` para as funcionalidades, com revisão por pull request e mensagens
+Conventional Commits.
 
-## Referências
-
-- Enunciado local prioritário: [Tech Challenge - Fase 01](docs/local/Tech-Challenge-Fase-01.pdf).
-- [Documentação técnica de referência](docs/local/documentacao_tecnica_exemplo.md),
-  adaptada ao projeto pessoal da FIAP; em qualquer conflito, prevalece o enunciado.
-- [Roteiro de geração pela IDE](docs/local/geracao-projeto-intellij.md).
-- Os arquivos de `docs/local/` não são versionados e podem estar ausentes em
-  outros clones do repositório.
-- [Arquitetura Java](https://wiki.agenciasus.org.br/pt-br/java): organização por
-  domínio, responsabilidades por camada e separação entre entidades e contratos.
-- [Arquitetura Angular](https://wiki.agenciasus.org.br/pt-br/angular): infraestrutura
-  em `core`, componentes standalone e organização de páginas; adaptada aqui para
-  funcionalidades em `features` e componentes reutilizáveis em `shared`.
-- [Banco de dados](https://wiki.agenciasus.org.br/pt-br/banco-de-dados): nomes
-  consistentes, chaves e integridade, com convenções simplificadas para este projeto.
-- [DevOps](https://wiki.agenciasus.org.br/pt-br/devops): controle de versão e revisão,
-  adaptados ao tamanho do trabalho acadêmico.
+## Próximas etapas
 
 A versão do Angular e o provedor de CI serão definidos nas próximas etapas.
 As versões do backend estão registradas no `pom.xml`, no Maven Wrapper e no
