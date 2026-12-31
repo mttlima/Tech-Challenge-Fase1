@@ -72,7 +72,7 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.tipoUsuario").value("CUSTOMER"))
                 .andExpect(jsonPath("$.endereco").value("Rua A"))
-                .andExpect(jsonPath("$.updateAt").exists())
+                .andExpect(jsonPath("$.updatedAt").exists())
                 .andExpect(jsonPath("$.senha").doesNotExist())
                 .andExpect(jsonPath("$.password").doesNotExist())
                 .andExpect(jsonPath("$.passwordHash").doesNotExist());

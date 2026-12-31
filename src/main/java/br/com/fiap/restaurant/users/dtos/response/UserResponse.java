@@ -10,5 +10,5 @@ public record UserResponse (
     String login,
     String endereco,
     UserType tipoUsuario,
-    LocalDateTime updateAt
+    LocalDateTime updatedAt
 ) {}
