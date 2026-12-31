@@ -2,8 +2,7 @@
 
 Sistema de gestão de restaurantes desenvolvido para a pós-graduação da FIAP.
 A Fase 1 concentra-se no backend Spring Boot de gestão de usuários (cliente e
-dono de restaurante) e validação de login. O frontend Angular é uma parte
-adicional solicitada para este projeto.
+dono de restaurante) e validação de login.
 
 ## Estado atual
 
@@ -29,8 +28,7 @@ busca e autenticação e o tratamento HTTP de erros com ProblemDetail estão
 implementados e compilados. O controller de cadastro e consultas está implementado,
 com 19 testes aprovados de controller, serviços e autenticação, sem acesso ao banco.
 Atualização, exclusão, troca de senha, endpoint de login, documentação
-Swagger/OpenAPI, coleção Postman e pipelines ainda estão em desenvolvimento. O frontend contém
-apenas a estrutura de pastas. Os arquivos `.gitkeep` permitem versionar os
+Swagger/OpenAPI, coleção Postman e pipelines ainda estão em desenvolvimento. Os arquivos `.gitkeep` permitem versionar os
 diretórios vazios e podem ser removidos quando houver conteúdo. As cópias de
 geração em `tmp/` e `temp/` são ignoradas pelo Git.
 
@@ -185,7 +183,7 @@ locais. O Spring Boot não carrega automaticamente o `.env` do Compose.
 
 O backend utiliza a estrutura Maven, com código Java em `src/` na raiz,
 com `postman/` e `docs/` ao lado. O `pom.xml`, o Maven Wrapper, o `Dockerfile` e
-o Compose e o `.env.example` estão na raiz. `frontend/`,
+o Compose e o `.env.example` estão na raiz.
 `database/` e `devops/` complementam essa organização.
 
 ```text
@@ -240,48 +238,11 @@ o Compose e o `.env.example` estão na raiz. `frontend/`,
 │       │   │   └── services/
 │       │   └── shared/handlers/
 │       └── resources/
-├── frontend/
-│   ├── public/
-│   │   ├── images/
-│   │   └── icons/
-│   └── src/
-│       ├── app/
-│       │   ├── core/
-│       │   │   ├── guards/
-│       │   │   ├── interceptors/
-│       │   │   ├── models/
-│       │   │   └── services/
-│       │   ├── shared/
-│       │   │   ├── components/
-│       │   │   ├── directives/
-│       │   │   ├── pipes/
-│       │   │   └── validators/
-│       │   ├── layout/
-│       │   │   ├── header/
-│       │   │   ├── footer/
-│       │   │   └── shell/
-│       │   └── features/
-│       │       ├── auth/
-│       │       │   ├── models/
-│       │       │   ├── services/
-│       │       │   └── pages/login/
-│       │       └── users/
-│       │           ├── models/
-│       │           ├── services/
-│       │           ├── components/user-form/
-│       │           └── pages/
-│       │               ├── user-list/
-│       │               ├── user-create/
-│       │               ├── user-edit/
-│       │               └── user-password/
-│       ├── environments/
-│       └── styles/
 ├── database/
 │   ├── scripts/
 │   └── seeds/
 ├── devops/
 │   ├── ci/
-│   ├── docker/frontend/
 │   └── scripts/
 ├── docs/
 │   ├── architecture/
@@ -331,30 +292,6 @@ ficam em `src/test/resources`. A API deverá ser versionada (por exemplo,
 `/api/v1/users`), com atualização de dados e troca de senha em endpoints distintos.
 JWT continua sendo uma decisão opcional, conforme o enunciado.
 
-## Frontend: infraestrutura, reutilização e funcionalidades
-
-- `core`: infraestrutura global da aplicação. Serviços de sessão, guards,
-  interceptors e modelos de erro HTTP poderão ficar aqui. Esta reserva de pastas
-  não define um mecanismo de autenticação.
-- `shared`: componentes visuais, pipes, diretivas e validadores genéricos,
-  reutilizados por diferentes funcionalidades, sem regras de usuários ou login.
-- `layout`: estrutura visual da aplicação, como cabeçalho, rodapé e shell.
-- `features/auth`: contratos, serviço HTTP de login e página de login.
-- `features/users`: contratos, serviço HTTP, formulário e páginas de usuários.
-  A troca de senha tem página própria, acompanhando a separação exigida na API.
-- `environments`: configurações de ambiente e endereço da API, sem segredos.
-- `styles`: estilos globais e tokens visuais.
-- `public`: arquivos estáticos servidos diretamente, como imagens e ícones.
-
-O serviço HTTP de login pertence a `features/auth/services`; eventual estado
-global da sessão pertence a `core/services`. Isso evita duplicar a mesma
-responsabilidade nos dois locais. Modelos de negócio ficam na feature dona.
-
-Na geração do Angular, o bootstrap ficará em `frontend/src/main.ts`; configurações
-e rotas ficarão em `frontend/src/app`. A proposta é usar componentes standalone e rotas
-carregadas sob demanda. Testes `*.spec.ts` ficarão próximos às classes testadas.
-`shared` não deve depender de `features`, e `core` não deve importar features.
-
 ## Banco de dados, Docker e entrega
 
 - `src/main/resources/db/migration`: local único das futuras migrations
@@ -365,7 +302,6 @@ carregadas sob demanda. Testes `*.spec.ts` ficarão próximos às classes testad
 - `docs/database`: modelo de dados, diagrama e dicionário de dados.
 - `devops/ci`: arquivos auxiliares de integração contínua. O arquivo de entrada
   da pipeline ficará no local exigido pelo provedor escolhido.
-- `devops/docker/frontend`: futuras configurações do servidor web do frontend.
 - `devops/scripts`: scripts de apoio à execução e verificação do ambiente.
 - `postman`: futura coleção JSON e environment com `baseUrl`.
 - `docs/architecture`, `docs/api`, `docs/evidence` e `docs/report`: decisões de
@@ -374,7 +310,6 @@ carregadas sob demanda. Testes `*.spec.ts` ficarão próximos às classes testad
 O `Dockerfile` da raiz contém o build multi-stage do backend. O Compose usa a
 imagem oficial do PostgreSQL 17, volume nomeado e dependência do healthcheck do
 banco. O `.env.example` documenta as variáveis para reprodução do ambiente.
-O frontend ainda não tem imagem ou serviço no Compose.
 
 O banco será PostgreSQL, conforme a escolha do projeto. A nomenclatura
 proposta usa `snake_case` descritivo, como `users`, `password_hash` e `updated_at`,
@@ -387,6 +322,6 @@ Conventional Commits.
 
 ## Próximas etapas
 
-A versão do Angular e o provedor de CI serão definidos nas próximas etapas.
+O provedor de CI será definido nas próximas etapas.
 As versões do backend estão registradas no `pom.xml`, no Maven Wrapper e no
 Dockerfile; a versão principal do PostgreSQL está definida no Compose.
