@@ -27,7 +27,8 @@ O modelo de usuários, o repository, os DTOs, o mapper, os serviços de cadastro
 busca e autenticação e o tratamento HTTP de erros com ProblemDetail estão
 implementados e compilados. O controller de cadastro e consultas está implementado,
 com 19 testes aprovados de controller, serviços e autenticação, sem acesso ao banco.
-Atualização, exclusão, troca de senha, endpoint de login, documentação
+Os endpoints de atualização de perfil e troca de senha também estão implementados
+e compilados; seus testes específicos ainda estão pendentes. Exclusão, endpoint de login, documentação
 Swagger/OpenAPI, coleção Postman e pipelines ainda estão em desenvolvimento. Os arquivos `.gitkeep` permitem versionar os
 diretórios vazios e podem ser removidos quando houver conteúdo. As cópias de
 geração em `tmp/` e `temp/` são ignoradas pelo Git.
@@ -74,6 +75,8 @@ a persistência real.
 | POST | `/api/v1/users` | Cadastro de cliente | Público |
 | GET | `/api/v1/users?name=ana&page=0&size=20` | Busca paginada por nome | HTTP Basic |
 | GET | `/api/v1/users/{id}` | Consulta por identificador | HTTP Basic |
+| PUT | `/api/v1/users/{id}` | Atualização dos dados do próprio usuário | HTTP Basic |
+| PATCH | `/api/v1/users/{id}/password` | Troca da própria senha | HTTP Basic |
 
 O cadastro recebe `name`, `email`, `login`, `senha` e `endereco` e cria sempre
 um usuário `CUSTOMER`. Campos desconhecidos são rejeitados. As respostas não
@@ -81,6 +84,13 @@ incluem senha ou hash. A paginação aceita páginas a partir de zero e tamanho
 entre 1 e 100. O cadastro retorna `201` com o cabeçalho `Location`; dados
 inválidos retornam `400`, consultas sem autenticação ou com senha incorreta
 retornam `401`, usuário inexistente retorna `404` e duplicidades retornam `409`.
+
+O PUT recebe `name`, `email`, `login` e `endereco`, preservando senha e tipo de
+usuário. O PATCH recebe `senhaAtual` e `novaSenha`, confere a senha atual e
+retorna `204` sem corpo. Ambas as operações exigem JSON e permitem alterar
+somente o próprio usuário autenticado. Tentativas de alterar outro usuário
+retornam `403`; senha atual incorreta no corpo retorna `400`. Após alterar o
+login ou a senha, use as novas credenciais nas próximas chamadas HTTP Basic.
 
 ## Execução com Docker Compose
 

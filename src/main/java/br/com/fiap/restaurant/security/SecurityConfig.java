@@ -53,7 +53,11 @@ public class SecurityConfig {
         return http
         .authenticationProvider(authenticationProvider)
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .csrf(csrf -> csrf.ignoringRequestMatchers("/api/v1/users"))
+        .csrf(csrf -> csrf.ignoringRequestMatchers(
+            "/api/v1/users",
+            "/api/v1/users/*",
+            "/api/v1/users/*/password"
+        ))
         .authorizeHttpRequests(authorize -> authorize
             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/actuator/health").permitAll()
