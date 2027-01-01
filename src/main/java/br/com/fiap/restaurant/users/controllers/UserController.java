@@ -15,6 +15,7 @@ import jakarta.validation.constraints.Size;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -81,4 +82,13 @@ public class UserController {
         service.changePassword(id, request, authentication.getName());
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(
+        @PathVariable("id") @Positive Long id,
+        Authentication authentication
+    )   {
+            service.excluir(id, authentication.getName());
+            return ResponseEntity.noContent().build();
+        }
 }
