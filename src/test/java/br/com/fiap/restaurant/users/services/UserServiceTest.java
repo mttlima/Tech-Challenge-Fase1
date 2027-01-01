@@ -53,17 +53,17 @@ public class UserServiceTest {
         verify(repository).saveAndFlush(captured.capture());
         assertThat(captured.getValue().getPasswordHash()).isEqualTo("encoded-password");
         assertThat(captured.getValue().getUserType()).isEqualTo(UserType.CUSTOMER);
-        assertThat(response.email()).isEqualTo("ana@example.com");
-        assertThat(response.login()).isEqualTo("ana");
-        assertThat(response.name()).isEqualTo("Ana");
-        verify(repository).existsByEmail("ana@example.com");
-        verify(repository).existsByLogin("ana");
+        assertThat(response.email()).isEqualTo("matheus@example.com");
+        assertThat(response.login()).isEqualTo("matheus");
+        assertThat(response.name()).isEqualTo("Matheus");
+        verify(repository).existsByEmail("matheus@example.com");
+        verify(repository).existsByLogin("matheus");
         verify(passwordEncoder).encode("senha12345");
     }
 
     @Test
     void rejectsDuplicateLoginBeforeSaving() {
-        when(repository.existsByLogin("ana")).thenReturn(true);
+        when(repository.existsByLogin("matheus")).thenReturn(true);
 
         assertThatThrownBy(() -> service.create(request("senha12345")))
         .isInstanceOf(ConflictException.class)
@@ -75,15 +75,15 @@ public class UserServiceTest {
 
     @Test
     void searchesByNameWithPagination() {
-        User user = new User ("Ana", "ana@example.com", "ana", "hash", "Rua A", UserType.CUSTOMER);
-        when(repository.findByNameContainingIgnoreCase(eq("ana"), any(Pageable.class)))
+        User user = new User ("Matheus", "matheus@example.com", "matheus", "hash", "Rua A", UserType.CUSTOMER);
+        when(repository.findByNameContainingIgnoreCase(eq("matheus"), any(Pageable.class)))
             .thenReturn(new PageImpl<>(List.of(user), PageRequest.of(0, 20), 1));
 
-        var response = service.search(" ana ", 0, 20);
+        var response = service.search(" matheus ", 0, 20);
 
         assertThat(response.totalDeElementos()).isEqualTo(1);
-        assertThat(response.conteudo()).extracting(item -> item.name()).containsExactly("Ana");
-        verify(repository).findByNameContainingIgnoreCase(eq("ana"), any(Pageable.class));
+        assertThat(response.conteudo()).extracting(item -> item.name()).containsExactly("Matheus");
+        verify(repository).findByNameContainingIgnoreCase(eq("matheus"), any(Pageable.class));
     }
 
     @Test
@@ -97,7 +97,7 @@ public class UserServiceTest {
     
     @Test
     void rejectsDuplicateEmailBeforeSaving() {
-        when(repository.existsByEmail("ana@example.com")).thenReturn(true);
+        when(repository.existsByEmail("matheus@example.com")).thenReturn(true);
 
         assertThatThrownBy(() -> service.create(request("senha12345")))
             .isInstanceOf(ConflictException.class)
@@ -116,6 +116,6 @@ public class UserServiceTest {
     }
 
     private static CreateUserRequest request (String password) {
-        return new CreateUserRequest(" Ana ", "ANA@EXAMPLE.COM", "ANA", password, " Rua A ");
+        return new CreateUserRequest(" Matheus ", "MATHEUS@EXAMPLE.COM", "MATHEUS", password, " Rua A ");
     }
 }

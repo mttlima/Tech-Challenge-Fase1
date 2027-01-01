@@ -26,9 +26,9 @@ ilustrativos; a configuração local fica no `.env`, ignorado pelo Git.
 O modelo de usuários, o repository, os DTOs, o mapper, os serviços de cadastro,
 busca e autenticação e o tratamento HTTP de erros com ProblemDetail estão
 implementados e compilados. O controller de cadastro e consultas está implementado,
-com 19 testes aprovados de controller, serviços e autenticação, sem acesso ao banco.
+com 46 testes aprovados de controller, serviços e autenticação, sem acesso ao banco.
 Os endpoints de atualização de perfil e troca de senha também estão implementados
-e compilados; seus testes específicos ainda estão pendentes. Exclusão, endpoint de login, documentação
+e compilados, com testes específicos de regras, autorização e contratos HTTP. Exclusão, endpoint de login, documentação
 Swagger/OpenAPI, coleção Postman e pipelines ainda estão em desenvolvimento. Os arquivos `.gitkeep` permitem versionar os
 diretórios vazios e podem ser removidos quando houver conteúdo. As cópias de
 geração em `tmp/` e `temp/` são ignoradas pelo Git.
@@ -60,10 +60,10 @@ Maven, configure as variáveis `SPRING_DATASOURCE_*` apontando para o banco loca
 Para executar somente os testes unitários e HTTP com mocks, sem acessar o banco:
 
 ```powershell
-.\mvnw.cmd --batch-mode --no-transfer-progress "-Dtest=UserControllerTest,UserServiceTest,UserAuthenticationServiceTest" clean test
+.\mvnw.cmd --batch-mode --no-transfer-progress "-Dtest=UserControllerTest,UserServiceTest,UserAuthenticationServiceTest,UserUpdateServiceTest,UserUpdateControllerTest" clean test
 ```
 
-Esses testes validam regras de cadastro, consultas, autenticação HTTP Basic,
+Esses testes validam regras de cadastro, consultas, atualização de perfil, troca de senha, autenticação HTTP Basic,
 validação de entrada e respostas ProblemDetail. Os repositories e serviços de
 autenticação usados nos testes HTTP são simulados; esses testes não verificam
 a persistência real.
@@ -73,7 +73,7 @@ a persistência real.
 | Método | Caminho | Operação | Acesso |
 | --- | --- | --- | --- |
 | POST | `/api/v1/users` | Cadastro de cliente | Público |
-| GET | `/api/v1/users?name=ana&page=0&size=20` | Busca paginada por nome | HTTP Basic |
+| GET | `/api/v1/users?name=matheus&page=0&size=20` | Busca paginada por nome | HTTP Basic |
 | GET | `/api/v1/users/{id}` | Consulta por identificador | HTTP Basic |
 | PUT | `/api/v1/users/{id}` | Atualização dos dados do próprio usuário | HTTP Basic |
 | PATCH | `/api/v1/users/{id}/password` | Troca da própria senha | HTTP Basic |
