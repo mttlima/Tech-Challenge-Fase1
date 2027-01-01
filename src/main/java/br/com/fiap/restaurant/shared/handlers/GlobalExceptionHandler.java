@@ -24,6 +24,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import org.springframework.security.core.AuthenticationException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler{
@@ -122,6 +123,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler{
     public ProblemDetail handleUnexpected(Exception exception) {
         LOG.error("Falha inesperada ao processar a requisicao.", exception);
         return problem(HttpStatus.INTERNAL_SERVER_ERROR, "Nao foi possivel concluir a operacao.");
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ProblemDetail> handleAuthentication(AuthenticationException exception) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+        .header(HttpHeaders.WWW_AUTHENTICATE, "Basic realm=\"mt-food-manager\"")
+        .body(problem(HttpStatus.UNAUTHORIZED, "Credenciais invalidas."));
     }
 
     private static ProblemDetail problem(HttpStatus status, String detail) {

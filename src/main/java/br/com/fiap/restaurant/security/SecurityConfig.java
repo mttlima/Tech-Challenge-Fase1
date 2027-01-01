@@ -56,12 +56,13 @@ public class SecurityConfig {
         .csrf(csrf -> csrf.ignoringRequestMatchers(
             "/api/v1/users",
             "/api/v1/users/*",
-            "/api/v1/users/*/password"
+            "/api/v1/users/*/password",
+            "/api/v1/auth/login"
         ))
         .authorizeHttpRequests(authorize -> authorize
             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/actuator/health").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/v1/users").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/users", "/api/v1/auth/login").permitAll()
                 .anyRequest().authenticated()
             )
             .httpBasic(basic -> basic.authenticationEntryPoint(entryPoint))
