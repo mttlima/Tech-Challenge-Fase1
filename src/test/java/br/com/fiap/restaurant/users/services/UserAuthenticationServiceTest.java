@@ -27,12 +27,12 @@ public class UserAuthenticationServiceTest {
 
     @Test
     void loadsPersistedCredentialsByNormalizedLogin() {
-        User user = new User("Ana", "ana@example.com", "ana", "encoded-password", "Rua A", UserType.CUSTOMER);
-        when(repository.findByLogin("ana")).thenReturn(Optional.of(user));
+        User user = new User("Matheus", "matheus@example.com", "matheus", "encoded-password", "Rua A", UserType.CUSTOMER);
+        when(repository.findByLogin("matheus")).thenReturn(Optional.of(user));
 
-        var details = service.loadUserByUsername(" ANA ");
+        var details = service.loadUserByUsername(" MATHEUS ");
 
-        assertThat(details.getUsername()).isEqualTo("ana");
+        assertThat(details.getUsername()).isEqualTo("matheus");
         assertThat(details.getPassword()).isEqualTo("encoded-password");
         assertThat(details.getAuthorities()).extracting(authority -> authority.getAuthority())
             .containsExactly("ROLE_CUSTOMER");

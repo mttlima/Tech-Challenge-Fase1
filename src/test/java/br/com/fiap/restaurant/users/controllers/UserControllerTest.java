@@ -54,9 +54,9 @@ class UserControllerTest {
 
     private static final String VALID_JSON = """
         {
-            "name": "Ana",
-            "email": "ana@example.com",
-            "login": "ana",
+            "name": "Matheus",
+            "email": "matheus@example.com",
+            "login": "matheus",
             "senha": "senha12345",
             "endereco": "Rua A"
         }
@@ -72,7 +72,7 @@ class UserControllerTest {
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.tipoUsuario").value("CUSTOMER"))
                 .andExpect(jsonPath("$.endereco").value("Rua A"))
-                .andExpect(jsonPath("$.updateAt").exists())
+                .andExpect(jsonPath("$.updatedAt").exists())
                 .andExpect(jsonPath("$.senha").doesNotExist())
                 .andExpect(jsonPath("$.password").doesNotExist())
                 .andExpect(jsonPath("$.passwordHash").doesNotExist());
@@ -131,8 +131,8 @@ class UserControllerTest {
 
     @Test
     void authenticatesHttpBasicWithPersistedCredentials() throws Exception {
-        when(authenticationService.loadUserByUsername("ana")).thenReturn(
-                org.springframework.security.core.userdetails.User.withUsername("ana")
+        when(authenticationService.loadUserByUsername("matheus")).thenReturn(
+                org.springframework.security.core.userdetails.User.withUsername("matheus")
                         .password(new BCryptPasswordEncoder().encode("senha12345"))
                         .roles("CUSTOMER")
                         .build()
@@ -140,21 +140,21 @@ class UserControllerTest {
         when(service.search("", 0, 20))
                 .thenReturn(new UserPageResponse(List.of(response()), 0, 20, 1, 1));
 
-        mvc.perform(get("/api/v1/users").with(httpBasic("ana", "senha12345")))
+        mvc.perform(get("/api/v1/users").with(httpBasic("matheus", "senha12345")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.conteudo[0].login").value("ana"));
+                .andExpect(jsonPath("$.conteudo[0].login").value("matheus"));
     }
 
     @Test
     void rejectsIncorrectHttpBasicPassword() throws Exception {
-        when(authenticationService.loadUserByUsername("ana")).thenReturn(
-                org.springframework.security.core.userdetails.User.withUsername("ana")
+        when(authenticationService.loadUserByUsername("matheus")).thenReturn(
+                org.springframework.security.core.userdetails.User.withUsername("matheus")
                         .password(new BCryptPasswordEncoder().encode("senha12345"))
                         .roles("CUSTOMER")
                         .build()
         );
 
-        mvc.perform(get("/api/v1/users").with(httpBasic("ana", "incorrect-password")))
+        mvc.perform(get("/api/v1/users").with(httpBasic("matheus", "incorrect-password")))
                 .andExpect(status().isUnauthorized())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(401));
@@ -163,21 +163,21 @@ class UserControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "ana", roles = "CUSTOMER")
+    @WithMockUser(username = "matheus", roles = "CUSTOMER")
     void searchesUsersForAuthenticatedCaller() throws Exception {
-        when(service.search("ana", 0, 20))
+        when(service.search("matheus", 0, 20))
                 .thenReturn(new UserPageResponse(List.of(response()), 0, 20, 1, 1));
 
-        mvc.perform(get("/api/v1/users").param("name", "ana"))
+        mvc.perform(get("/api/v1/users").param("name", "matheus"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.conteudo[0].name").value("Ana"))
+                .andExpect(jsonPath("$.conteudo[0].name").value("Matheus"))
                 .andExpect(jsonPath("$.totalDeElementos").value(1))
                 .andExpect(jsonPath("$.totalDePaginas").value(1))
                 .andExpect(jsonPath("$.conteudo[0].passwordHash").doesNotExist());
     }
 
     @Test
-    @WithMockUser(username = "ana", roles = "CUSTOMER")
+    @WithMockUser(username = "matheus", roles = "CUSTOMER")
     void rejectsInvalidPagination() throws Exception {
         mvc.perform(get("/api/v1/users").param("size", "101"))
                 .andExpect(status().isBadRequest())
@@ -187,7 +187,7 @@ class UserControllerTest {
     }
 
     @Test
-    @WithMockUser(username = "ana", roles = "CUSTOMER")
+    @WithMockUser(username = "matheus", roles = "CUSTOMER")
     void returnsNotFoundForUnknownUser() throws Exception {
         when(service.findById(99L)).thenThrow(new ResourceNotFoundException("Usuario nao encontrado."));
 
@@ -198,7 +198,7 @@ class UserControllerTest {
 
     private static UserResponse response() {
         return new UserResponse(
-                1L, "Ana", "ana@example.com", "ana", "Rua A", UserType.CUSTOMER,
+                1L, "Matheus", "matheus@example.com", "matheus", "Rua A", UserType.CUSTOMER,
                 LocalDateTime.of(2026, 12, 31, 12, 0)
         );
     }

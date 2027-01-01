@@ -78,7 +78,7 @@ public class User {
         this.userType = userType;
     }
 
- public void updateProfile(
+ public void atualizarPerfil(
             String name,
             String email,
             String login,

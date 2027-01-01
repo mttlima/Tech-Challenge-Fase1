@@ -3,6 +3,7 @@ package br.com.fiap.restaurant.shared.handlers;
 import br.com.fiap.restaurant.shared.exceptions.ConflictException;
 import br.com.fiap.restaurant.shared.exceptions.InvalidInputException;
 import br.com.fiap.restaurant.shared.exceptions.ResourceNotFoundException;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -11,6 +12,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.method.ParameterErrors;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -63,6 +66,40 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler{
         exception.getBindingResult().getFieldErrors().forEach(error ->
                 errors.putIfAbsent(error.getField(), error.getDefaultMessage())
         );
+        body.setProperty("errors", errors);
+        return handleExceptionInternal(exception, body, headers, status, request);
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleHandlerMethodValidationException(
+        HandlerMethodValidationException exception,
+        HttpHeaders headers,
+        HttpStatusCode status,
+        WebRequest request
+    ) {
+        if(exception.isForReturnValue()) {
+            return handleExceptionInternal(
+                exception,
+                problem(HttpStatus.INTERNAL_SERVER_ERROR, "Nao foi possivel concluir a operacao."), headers, status, request
+            );
+        }
+
+        ProblemDetail body = problem(HttpStatus.BAD_REQUEST, "Revise os campos informados.");
+        Map<String, String> errors= new LinkedHashMap<>();
+        exception.getParameterValidationResults().forEach(result -> {
+            if(result instanceof ParameterErrors fieldErrors) {
+                fieldErrors.getFieldErrors().forEach(error ->
+                    errors.putIfAbsent(error.getField(), error.getDefaultMessage())
+                );
+            }   else {
+                String parameterName = result.getMethodParameter().getParameterName();
+                String key = parameterName == null ? "parametro" : parameterName;
+                result.getResolvableErrors().forEach(error ->
+                    errors.putIfAbsent(key, error.getDefaultMessage())
+                );
+            }
+        });
+
         body.setProperty("errors", errors);
         return handleExceptionInternal(exception, body, headers, status, request);
     }
