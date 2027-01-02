@@ -26,11 +26,11 @@ ilustrativos; a configuração local fica no `.env`, ignorado pelo Git.
 O modelo de usuários, o repository, os DTOs, o mapper, os serviços de cadastro,
 busca e autenticação e o tratamento HTTP de erros com ProblemDetail estão
 implementados e compilados. O controller de cadastro e consultas está implementado,
-com 46 testes aprovados de controller, serviços e autenticação, sem acesso ao banco.
+com 63 testes aprovados de controller, serviços e autenticação, sem acesso ao banco.
 Os endpoints de atualização de perfil e troca de senha também estão implementados
 e compilados, com testes específicos de regras, autorização e contratos HTTP.
-Exclusão e validação pública de login estão implementadas e compiladas; seus
-testes específicos ainda estão pendentes. Documentação Swagger/OpenAPI,
+Exclusão e validação pública de login estão implementadas, compiladas e cobertas
+por testes específicos de serviço e HTTP. Documentação Swagger/OpenAPI,
 coleção Postman e pipelines ainda estão em desenvolvimento. Os arquivos `.gitkeep` permitem versionar os
 diretórios vazios e podem ser removidos quando houver conteúdo. As cópias de
 geração em `tmp/` e `temp/` são ignoradas pelo Git.
@@ -62,13 +62,15 @@ Maven, configure as variáveis `SPRING_DATASOURCE_*` apontando para o banco loca
 Para executar somente os testes unitários e HTTP com mocks, sem acessar o banco:
 
 ```powershell
-.\mvnw.cmd --batch-mode --no-transfer-progress "-Dtest=UserControllerTest,UserServiceTest,UserAuthenticationServiceTest,UserUpdateServiceTest,UserUpdateControllerTest" clean test
+.\mvnw.cmd --batch-mode --no-transfer-progress "-Dtest=UserControllerTest,UserServiceTest,UserAuthenticationServiceTest,UserUpdateServiceTest,UserUpdateControllerTest,UserDeleteServiceTest,UserDeleteControllerTest,AuthServiceTest,AuthControllerTest" clean test
 ```
 
 Esses testes validam regras de cadastro, consultas, atualização de perfil, troca de senha, autenticação HTTP Basic,
 validação de entrada e respostas ProblemDetail. Os repositories e serviços de
 autenticação usados nos testes HTTP são simulados; esses testes não verificam
-a persistência real.
+a persistência real. A suite inclui exclusão da própria conta, bloqueio da
+exclusão de terceiros, validação pública de login com BCrypt, credenciais
+inválidas, campos obrigatórios e limites dos contratos de entrada.
 
 ## Endpoints de usuários
 
