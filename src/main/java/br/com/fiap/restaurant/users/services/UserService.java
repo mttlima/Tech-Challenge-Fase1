@@ -87,6 +87,14 @@ public class UserService {
     }
 
     @Transactional
+    public void excluir(Long id, String authenticatedLogin) {
+        User user = findUser(id);
+        requiredOwner(user, authenticatedLogin);
+        repository.delete(user);
+        repository.flush();
+    }
+
+    @Transactional
     public void changePassword(
             Long id,
             ChangePasswordRequest request,
