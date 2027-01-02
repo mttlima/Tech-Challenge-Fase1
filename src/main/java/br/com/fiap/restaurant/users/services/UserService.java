@@ -19,6 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+
 import java.util.Locale;
 
 @Service
@@ -35,28 +37,13 @@ public class UserService {
 
     @Transactional
     public UserResponse create(CreateUserRequest request) {
-        validatePasswordByteLength(request.senha());
-        String email = normalize(request.email());
-        String login = normalize(request.login());
+        return persistNewUser(request, UserType.CUSTOMER);
+    }
 
-        if (repository.existsByEmail(email)) {
-            throw new ConflictException("E-mail ja cadastrado.");
-        }
-
-        if (repository.existsByLogin(login)) {
-            throw new ConflictException("Login ja cadastrado.");
-        }
-
-        User user = new User(
-            request.name().strip(),
-            email,
-            login,
-            passwordEncoder.encode(request.senha()),
-            request.endereco().strip(),
-            UserType.CUSTOMER);
-
-        return UserMapper.toResponse(repository.saveAndFlush(user));
-
+    @Transactional
+    @PreAuthorize("hasRole('RESTAURANT_OWNER')")
+    public UserResponse createRestaurantOwner(CreateUserRequest request) {
+        return persistNewUser(request, UserType.RESTAURANT_OWNER);
     }
 
     @Transactional
@@ -149,4 +136,27 @@ public class UserService {
             .orElseThrow(() -> new ResourceNotFoundException("Usuario nao encontrado."));
     }
 
+    private UserResponse persistNewUser(CreateUserRequest request, UserType userType) {
+        validatePasswordByteLength(request.senha());
+        String email = normalize(request.email());
+        String login = normalize(request.login());
+
+        if(repository.existsByEmail(email)) {
+            throw new ConflictException("E-mail ja cadastrado.");
+        }
+
+        if(repository.existsByLogin(login)) {
+            throw new ConflictException("Login ja cadastrado.");
+        }
+
+        User user = new User(
+            request.name().strip(),
+            email,
+            login,
+            passwordEncoder.encode(request.senha()),
+            request.endereco().strip(),
+            userType
+            );
+            return UserMapper.toResponse(repository.saveAndFlush(user));
+    }
 }
