@@ -26,14 +26,15 @@ ilustrativos; a configuração local fica no `.env`, ignorado pelo Git.
 O modelo de usuários, o repository, os DTOs, o mapper, os serviços de cadastro,
 busca e autenticação e o tratamento HTTP de erros com ProblemDetail estão
 implementados e compilados. O controller de cadastro e consultas está implementado,
-com 63 testes aprovados de controller, serviços e autenticação, sem acesso ao banco.
+com 83 testes aprovados de controller, serviços, autenticação e configuração, sem acesso ao banco.
 Os endpoints de atualização de perfil e troca de senha também estão implementados
 e compilados, com testes específicos de regras, autorização e contratos HTTP.
 Exclusão e validação pública de login estão implementadas, compiladas e cobertas
 por testes específicos de serviço e HTTP.
 O cadastro protegido de donos e a carga inicial de avaliação estão implementados
-e compilados; seus testes específicos e a execução real da carga ainda estão
-pendentes. Documentação Swagger/OpenAPI,
+e cobertos por testes de autorização, BCrypt, configuração por profile e
+inicialização com repository simulado. A execução real da carga ainda está
+pendente. Documentação Swagger/OpenAPI,
 coleção Postman e pipelines ainda estão em desenvolvimento. Os arquivos `.gitkeep` permitem versionar os
 diretórios vazios e podem ser removidos quando houver conteúdo. As cópias de
 geração em `tmp/` e `temp/` são ignoradas pelo Git.
@@ -65,7 +66,7 @@ Maven, configure as variáveis `SPRING_DATASOURCE_*` apontando para o banco loca
 Para executar somente os testes unitários e HTTP com mocks, sem acessar o banco:
 
 ```powershell
-.\mvnw.cmd --batch-mode --no-transfer-progress "-Dtest=UserControllerTest,UserServiceTest,UserAuthenticationServiceTest,UserUpdateServiceTest,UserUpdateControllerTest,UserDeleteServiceTest,UserDeleteControllerTest,AuthServiceTest,AuthControllerTest" clean test
+.\mvnw.cmd --batch-mode --no-transfer-progress "-Dtest=UserControllerTest,UserServiceTest,UserAuthenticationServiceTest,UserUpdateServiceTest,UserUpdateControllerTest,UserDeleteServiceTest,UserDeleteControllerTest,AuthServiceTest,AuthControllerTest,RestaurantOwnerServiceTest,RestaurantOwnerControllerTest,EvaluationOwnerInitializerTest,EvaluationOwnerConfigurationTest" clean test
 ```
 
 Esses testes validam regras de cadastro, consultas, atualização de perfil, troca de senha, autenticação HTTP Basic,

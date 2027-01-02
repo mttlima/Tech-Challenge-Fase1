@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
+//A transacao e aberta pelo Spring quando ApplicationRunner e executado como bean na inicializacao real. Nos testes unitarios, o repository e um mock.
 public class EvaluationOwnerInitializer implements ApplicationRunner {
     private final UserRepository repository;
     private final PasswordEncoder encoder;
