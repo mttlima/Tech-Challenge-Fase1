@@ -30,7 +30,10 @@ com 63 testes aprovados de controller, serviços e autenticação, sem acesso ao
 Os endpoints de atualização de perfil e troca de senha também estão implementados
 e compilados, com testes específicos de regras, autorização e contratos HTTP.
 Exclusão e validação pública de login estão implementadas, compiladas e cobertas
-por testes específicos de serviço e HTTP. Documentação Swagger/OpenAPI,
+por testes específicos de serviço e HTTP.
+O cadastro protegido de donos e a carga inicial de avaliação estão implementados
+e compilados; seus testes específicos e a execução real da carga ainda estão
+pendentes. Documentação Swagger/OpenAPI,
 coleção Postman e pipelines ainda estão em desenvolvimento. Os arquivos `.gitkeep` permitem versionar os
 diretórios vazios e podem ser removidos quando houver conteúdo. As cópias de
 geração em `tmp/` e `temp/` são ignoradas pelo Git.
@@ -83,6 +86,7 @@ inválidas, campos obrigatórios e limites dos contratos de entrada.
 | PATCH | `/api/v1/users/{id}/password` | Troca da própria senha | HTTP Basic |
 | DELETE | `/api/v1/users/{id}` | Exclusão da própria conta | HTTP Basic |
 | POST | `/api/v1/auth/login` | Validação de login e senha | Público |
+| POST | `/api/v1/users/restaurant-owners` | Cadastro de outro dono | HTTP Basic com papel RESTAURANT_OWNER |
 
 O cadastro recebe `name`, `email`, `login`, `senha` e `endereco` e cria sempre
 um usuário `CUSTOMER`. Campos desconhecidos são rejeitados. As respostas não
@@ -102,6 +106,30 @@ O DELETE exclui somente a própria conta e retorna `204` sem corpo.
 O login recebe JSON com `login` e `senha` e retorna `login` e `autenticado`.
 Credenciais inválidas retornam `401` com ProblemDetail. O endpoint não cria
 sessão nem emite token: as chamadas protegidas continuam exigindo HTTP Basic.
+
+O cadastro de donos recebe os mesmos campos do cadastro de clientes e fixa
+`RESTAURANT_OWNER` no serviço. O cadastro público continua fixando `CUSTOMER`.
+O novo papel não permite alterar ou excluir contas de terceiros.
+
+## Primeiro dono no ambiente de avaliação
+
+A carga inicial está disponível somente no profile `evaluation`. O padrão
+do Compose continua sendo `default`, sem executar a carga. Quando o backend
+for iniciado com `evaluation`, a carga poderá inserir um dono no banco.
+Sua execução real ainda não foi validada nesta etapa.
+
+As variáveis de exemplo estão no `.env.example`: `SPRING_PROFILES_ACTIVE`,
+`EVALUATION_OWNER_NAME`, `EVALUATION_OWNER_EMAIL`, `EVALUATION_OWNER_LOGIN`,
+`EVALUATION_OWNER_PASSWORD` e `EVALUATION_OWNER_ADDRESS`. Para habilitar a carga
+em desenvolvimento ou avaliação, configure `SPRING_PROFILES_ACTIVE=evaluation`
+no ambiente local e forneça os dados do dono antes de iniciar o backend.
+
+Credenciais fictícias do exemplo: login `owner.evaluation`, senha
+`OwnerExample2027!`. Elas são próprias para avaliação e não devem ser usadas
+em produção. As senhas são armazenadas com BCrypt. A carga não promove um
+cliente existente nem redefine a senha de um dono já cadastrado; colisões de
+login ou e-mail interrompem a inicialização. Use o login público para validar
+as credenciais e HTTP Basic para chamar o cadastro protegido de donos.
 
 ## Execução com Docker Compose
 
