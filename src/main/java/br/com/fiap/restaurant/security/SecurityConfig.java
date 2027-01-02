@@ -66,7 +66,7 @@ public class SecurityConfig {
             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/actuator/health").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/users/restaurant-owners")
-                    .hasRole("RESTAURANT-OWNER")
+                    .hasRole("RESTAURANT_OWNER")
                 .requestMatchers(HttpMethod.POST, "/api/v1/users", "/api/v1/auth/login").permitAll()
                 .anyRequest().authenticated()
             )
