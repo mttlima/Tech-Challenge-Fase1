@@ -17,11 +17,14 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import tools.jackson.databind.ObjectMapper;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 @Configuration(proxyBeanMethods = false)
+@EnableMethodSecurity
 public class SecurityConfig {
     
     @Bean
@@ -62,6 +65,8 @@ public class SecurityConfig {
         .authorizeHttpRequests(authorize -> authorize
             .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/actuator/health").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/users/restaurant-owners")
+                    .hasRole("RESTAURANT-OWNER")
                 .requestMatchers(HttpMethod.POST, "/api/v1/users", "/api/v1/auth/login").permitAll()
                 .anyRequest().authenticated()
             )
